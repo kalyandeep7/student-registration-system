@@ -57,3 +57,122 @@
       <h1 class="hero-title" id="records-title">Student <em>Records</em></h1>
     </div>
   </section>
+
+   <!-- ======= RECORDS SECTION ======= -->
+  <main class="records-main" id="main-content">
+
+    <!-- Controls bar -->
+    <div class="records-controls">
+      <div class="search-wrap">
+        <svg viewBox="0 0 20 20" fill="none" aria-hidden="true" class="search-icon">
+          <circle cx="9" cy="9" r="5" stroke="currentColor" stroke-width="2"/>
+          <path d="M15 15l-3-3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+        <input
+          type="search"
+          id="searchInput"
+          placeholder="Search by name, ID or email…"
+          aria-label="Search student records"
+        />
+      </div>
+
+      <div class="controls-right">
+        <span class="record-count-badge" id="recordCountBadge">0 Records</span>
+        <button class="btn btn-danger-outline" id="clearAllBtn" type="button" aria-label="Delete all student records">
+          <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M5 7h10l-1 9H6L5 7zM9 7V5h2v2M3 7h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Clear All
+        </button>
+      </div>
+    </div>
+
+    <!-- Records table wrapper — scrollbar added dynamically via JS -->
+    <div class="table-wrapper" id="tableWrapper">
+      <table class="records-table" id="recordsTable" aria-label="Student records table">
+        <thead>
+          <tr>
+            <th scope="col">#</th>
+            <th scope="col">Student Name</th>
+            <th scope="col">Student ID</th>
+            <th scope="col">Email ID</th>
+            <th scope="col">Contact No.</th>
+            <th scope="col">Actions</th>
+          </tr>
+        </thead>
+        <tbody id="recordsBody">
+          <!-- Rows injected by JS -->
+        </tbody>
+      </table>
+
+      <!-- Empty state -->
+      <div class="empty-state" id="emptyState" aria-live="polite">
+        <svg viewBox="0 0 64 64" fill="none" aria-hidden="true">
+          <rect x="8" y="12" width="48" height="40" rx="4" stroke="currentColor" stroke-width="2"/>
+          <path d="M20 26h24M20 34h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+        <p>No student records found.</p>
+        <a href="index.html" class="btn btn-primary">Register a Student</a>
+      </div>
+    </div>
+
+    <!-- Edit Modal -->
+    <div class="modal-overlay" id="editModal" role="dialog" aria-modal="true" aria-labelledby="modal-title" hidden>
+      <div class="modal-box">
+        <div class="modal-header">
+          <h2 id="modal-title">Edit Student Record</h2>
+          <button class="modal-close" id="modalClose" aria-label="Close edit dialog">&times;</button>
+        </div>
+
+        <input type="hidden" id="modalIndex" value="-1" />
+
+        <div class="form-grid">
+          <div class="field-group">
+            <label for="modalName">Student Name *</label>
+            <input type="text" id="modalName" placeholder="Student Name" autocomplete="off" />
+            <span class="field-error" id="modalNameError" role="alert" aria-live="polite"></span>
+          </div>
+          <div class="field-group">
+            <label for="modalId">Student ID *</label>
+            <input type="text" id="modalId" placeholder="Student ID" autocomplete="off" inputmode="numeric" />
+            <span class="field-error" id="modalIdError" role="alert" aria-live="polite"></span>
+          </div>
+          <div class="field-group">
+            <label for="modalEmail">Email ID *</label>
+            <input type="email" id="modalEmail" placeholder="Email ID" autocomplete="off" />
+            <span class="field-error" id="modalEmailError" role="alert" aria-live="polite"></span>
+          </div>
+          <div class="field-group">
+            <label for="modalContact">Contact Number *</label>
+            <input type="text" id="modalContact" placeholder="Contact Number" autocomplete="off" inputmode="numeric" maxlength="15" />
+            <span class="field-error" id="modalContactError" role="alert" aria-live="polite"></span>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button class="btn btn-primary" id="saveEditBtn" type="button">Save Changes</button>
+          <button class="btn btn-ghost" id="cancelEditBtn" type="button">Cancel</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Confirm Delete Modal -->
+    <div class="modal-overlay" id="deleteModal" role="dialog" aria-modal="true" aria-labelledby="del-modal-title" hidden>
+      <div class="modal-box modal-small">
+        <h2 id="del-modal-title">Delete Record?</h2>
+        <p>This action cannot be undone. Are you sure you want to delete this student record?</p>
+        <div class="form-actions">
+          <button class="btn btn-danger" id="confirmDeleteBtn" type="button">Yes, Delete</button>
+          <button class="btn btn-ghost" id="cancelDeleteBtn" type="button">Cancel</button>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- ======= FOOTER ======= -->
+  <footer class="site-footer">
+    <p>&copy; <span id="footerYear"></span> EduRegister &mdash; Student Registration System. All rights reserved.</p>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
