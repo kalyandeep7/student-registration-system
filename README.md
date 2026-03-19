@@ -30,5 +30,4 @@ Project Structure:
 - script.js → Handles functionality
 - README.md → Project documentation
 
-GitHub Repository:
-(Add your GitHub link here)
+GitHub Repository:https://github.com/kalyandeep7/student-registration-system
