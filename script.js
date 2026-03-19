@@ -333,3 +333,359 @@ function initRegisterPage() {
     });
   });
 }
+
+
+/* ============================================================
+   RECORDS PAGE (records.html)
+   ============================================================ */
+
+/** Current search query */
+let searchQuery = '';
+
+/**
+ * Render the records table based on current students array and search query.
+ */
+function renderTable() {
+  const tbody      = document.getElementById('recordsBody');
+  const emptyState = document.getElementById('emptyState');
+  const badge      = document.getElementById('recordCountBadge');
+
+  if (!tbody) return;
+
+  // Filter by search query
+  const filtered = students.filter(s => {
+    if (!searchQuery) return true;
+    const q = searchQuery.toLowerCase();
+    return (
+      s.name.toLowerCase().includes(q) ||
+      s.id.toLowerCase().includes(q) ||
+      s.email.toLowerCase().includes(q)
+    );
+  });
+
+  // Update badge
+  if (badge) {
+    badge.textContent = `${filtered.length} Record${filtered.length !== 1 ? 's' : ''}`;
+  }
+
+  // Clear table body
+  tbody.innerHTML = '';
+
+  if (filtered.length === 0) {
+    // Show empty state
+    emptyState && emptyState.classList.add('show');
+    updateScrollbar();
+    return;
+  }
+
+  emptyState && emptyState.classList.remove('show');
+
+  // Build table rows
+  filtered.forEach((student, idx) => {
+    // Map filtered index back to original students index for edit/delete
+    const originalIndex = students.indexOf(student);
+
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td><span class="row-num">${idx + 1}</span></td>
+      <td>${escapeHtml(student.name)}</td>
+      <td>${escapeHtml(student.id)}</td>
+      <td>${escapeHtml(student.email)}</td>
+      <td>${escapeHtml(student.contact)}</td>
+      <td>
+        <div class="action-btns">
+          <button class="btn-edit" onclick="openEditModal(${originalIndex})" aria-label="Edit ${escapeHtml(student.name)}">
+            <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M11 2l3 3-9 9H2v-3l9-9z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+            </svg>
+            Edit
+          </button>
+          <button class="btn-delete" onclick="openDeleteModal(${originalIndex})" aria-label="Delete ${escapeHtml(student.name)}">
+            <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M3 5h10l-1 8H4L3 5zM6 5V3h4v2M1 5h14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            Delete
+          </button>
+        </div>
+      </td>
+    `;
+    tbody.appendChild(tr);
+  });
+
+  // Dynamically manage vertical scrollbar
+  updateScrollbar();
+}
+
+/**
+ * Escape HTML special characters to prevent XSS.
+ * @param {string} str
+ * @returns {string}
+ */
+function escapeHtml(str) {
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+
+/* ---- EDIT MODAL ---- */
+
+/**
+ * Open the edit modal and pre-fill fields with the student's data.
+ * @param {number} index - Index in the students array
+ */
+function openEditModal(index) {
+  const student = students[index];
+  if (!student) return;
+
+  document.getElementById('modalIndex').value  = index;
+  document.getElementById('modalName').value   = student.name;
+  document.getElementById('modalId').value     = student.id;
+  document.getElementById('modalEmail').value  = student.email;
+  document.getElementById('modalContact').value = student.contact;
+
+  // Clear any previous errors
+  ['modalNameError','modalIdError','modalEmailError','modalContactError'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = '';
+  });
+  ['modalName','modalId','modalEmail','modalContact'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.classList.remove('input-error');
+  });
+
+  const modal = document.getElementById('editModal');
+  modal.removeAttribute('hidden');
+  modal.setAttribute('aria-hidden', 'false');
+  document.getElementById('modalName').focus();
+}
+
+/**
+ * Close the edit modal.
+ */
+function closeEditModal() {
+  const modal = document.getElementById('editModal');
+  modal.setAttribute('hidden', '');
+  modal.setAttribute('aria-hidden', 'true');
+}
+
+/**
+ * Validate and save changes from the edit modal.
+ */
+function saveEdit() {
+  const index = parseInt(document.getElementById('modalIndex').value, 10);
+  if (isNaN(index) || index < 0) return;
+
+  const nameInput    = document.getElementById('modalName');
+  const idInput      = document.getElementById('modalId');
+  const emailInput   = document.getElementById('modalEmail');
+  const contactInput = document.getElementById('modalContact');
+
+  const nameErr    = document.getElementById('modalNameError');
+  const idErr      = document.getElementById('modalIdError');
+  const emailErr   = document.getElementById('modalEmailError');
+  const contactErr = document.getElementById('modalContactError');
+
+  const nameMsg    = validateName(nameInput.value);
+  const idMsg      = validateId(idInput.value);
+  const emailMsg   = validateEmail(emailInput.value);
+  const contactMsg = validateContact(contactInput.value);
+
+  nameMsg    ? showError(nameInput, nameErr, nameMsg)       : clearError(nameInput, nameErr);
+  idMsg      ? showError(idInput, idErr, idMsg)             : clearError(idInput, idErr);
+  emailMsg   ? showError(emailInput, emailErr, emailMsg)    : clearError(emailInput, emailErr);
+  contactMsg ? showError(contactInput, contactErr, contactMsg) : clearError(contactInput, contactErr);
+
+  if (nameMsg || idMsg || emailMsg || contactMsg) return;
+
+  // Update record in array
+  students[index] = {
+    name:    nameInput.value.trim(),
+    id:      idInput.value.trim(),
+    email:   emailInput.value.trim(),
+    contact: contactInput.value.trim(),
+  };
+
+  saveStudents();
+  closeEditModal();
+  renderTable();
+}
+
+
+/* ---- DELETE MODAL ---- */
+
+/**
+ * Open the delete confirmation modal.
+ * @param {number} index
+ */
+function openDeleteModal(index) {
+  pendingDeleteIndex = index;
+  const modal = document.getElementById('deleteModal');
+  modal.removeAttribute('hidden');
+  modal.setAttribute('aria-hidden', 'false');
+  document.getElementById('confirmDeleteBtn').focus();
+}
+
+/**
+ * Close the delete confirmation modal.
+ */
+function closeDeleteModal() {
+  const modal = document.getElementById('deleteModal');
+  modal.setAttribute('hidden', '');
+  modal.setAttribute('aria-hidden', 'true');
+  pendingDeleteIndex = null;
+}
+
+/**
+ * Confirm deletion of the pending record.
+ */
+function confirmDelete() {
+  if (pendingDeleteIndex === null) return;
+  students.splice(pendingDeleteIndex, 1);
+  saveStudents();
+  closeDeleteModal();
+  renderTable();
+}
+
+/**
+ * Delete ALL student records after user clicks "Clear All".
+ */
+function clearAllRecords() {
+  if (students.length === 0) return;
+  if (!confirm('Are you sure you want to delete ALL student records? This cannot be undone.')) return;
+  students = [];
+  saveStudents();
+  renderTable();
+}
+
+
+/* ---- SEARCH ---- */
+
+/**
+ * Handle live search input — re-renders the table on each keystroke.
+ */
+function handleSearch(e) {
+  searchQuery = e.target.value;
+  renderTable();
+}
+
+
+/* ---- Records page init ---- */
+
+/**
+ * Initialise the records page (records.html).
+ */
+function initRecordsPage() {
+  students = loadStudents();
+  setFooterYear();
+  renderTable();
+
+  // Search
+  const searchInput = document.getElementById('searchInput');
+  if (searchInput) searchInput.addEventListener('input', handleSearch);
+
+  // Clear All
+  const clearAllBtn = document.getElementById('clearAllBtn');
+  if (clearAllBtn) clearAllBtn.addEventListener('click', clearAllRecords);
+
+  // Edit modal controls
+  const saveEditBtn   = document.getElementById('saveEditBtn');
+  const cancelEditBtn = document.getElementById('cancelEditBtn');
+  const modalClose    = document.getElementById('modalClose');
+
+  if (saveEditBtn)   saveEditBtn.addEventListener('click', saveEdit);
+  if (cancelEditBtn) cancelEditBtn.addEventListener('click', closeEditModal);
+  if (modalClose)    modalClose.addEventListener('click', closeEditModal);
+
+  // Delete modal controls
+  const confirmDeleteBtn = document.getElementById('confirmDeleteBtn');
+  const cancelDeleteBtn  = document.getElementById('cancelDeleteBtn');
+
+  if (confirmDeleteBtn) confirmDeleteBtn.addEventListener('click', confirmDelete);
+  if (cancelDeleteBtn)  cancelDeleteBtn.addEventListener('click', closeDeleteModal);
+
+  // Close modals on overlay click
+  document.getElementById('editModal')?.addEventListener('click', function(e) {
+    if (e.target === this) closeEditModal();
+  });
+  document.getElementById('deleteModal')?.addEventListener('click', function(e) {
+    if (e.target === this) closeDeleteModal();
+  });
+
+  // Close modals on Escape key
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') {
+      closeEditModal();
+      closeDeleteModal();
+    }
+  });
+
+  // Live validation inside modal fields
+  const modalFieldPairs = [
+    ['modalName',    'modalNameError',    validateName],
+    ['modalId',      'modalIdError',      validateId],
+    ['modalEmail',   'modalEmailError',   validateEmail],
+    ['modalContact', 'modalContactError', validateContact],
+  ];
+
+  modalFieldPairs.forEach(([fieldId, errId, validator]) => {
+    const input = document.getElementById(fieldId);
+    const errEl = document.getElementById(errId);
+    if (!input || !errEl) return;
+    input.addEventListener('input', () => {
+      const msg = validator(input.value);
+      msg ? showError(input, errEl, msg) : clearError(input, errEl);
+    });
+  });
+}
+
+
+/* ============================================================
+   HAMBURGER / MOBILE NAV (shared by both pages)
+   ============================================================ */
+
+/**
+ * Toggle the mobile navigation drawer.
+ */
+function initMobileNav() {
+  const hamburger = document.getElementById('hamburger');
+  const mobileNav = document.getElementById('mobileNav');
+  if (!hamburger || !mobileNav) return;
+
+  hamburger.addEventListener('click', () => {
+    const isOpen = mobileNav.classList.toggle('open');
+    hamburger.classList.toggle('open', isOpen);
+    hamburger.setAttribute('aria-expanded', isOpen.toString());
+    mobileNav.setAttribute('aria-hidden', (!isOpen).toString());
+  });
+
+  // Close nav when a link is clicked
+  mobileNav.querySelectorAll('.nav-link').forEach(link => {
+    link.addEventListener('click', () => {
+      mobileNav.classList.remove('open');
+      hamburger.classList.remove('open');
+      hamburger.setAttribute('aria-expanded', 'false');
+      mobileNav.setAttribute('aria-hidden', 'true');
+    });
+  });
+}
+
+
+/* ============================================================
+   BOOT — detect which page we're on and initialise accordingly
+   ============================================================ */
+document.addEventListener('DOMContentLoaded', () => {
+  initMobileNav();
+
+  // Detect page by presence of page-specific elements
+  if (document.getElementById('submitBtn')) {
+    // index.html
+    initRegisterPage();
+  } else if (document.getElementById('recordsBody')) {
+    // records.html
+    initRecordsPage();
+  }
+});
