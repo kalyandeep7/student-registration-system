@@ -207,3 +207,129 @@ function updateScrollbar() {
     wrapper.style.overflowX = 'auto';
   }
 }
+
+
+/* ============================================================
+   REGISTRATION FORM (index.html)
+   ============================================================ */
+
+/**
+ * Validate all fields on the registration form.
+ * @returns {boolean} True if all fields are valid.
+ */
+function validateForm() {
+  const name    = document.getElementById('studentName');
+  const id      = document.getElementById('studentId');
+  const email   = document.getElementById('emailId');
+  const contact = document.getElementById('contactNo');
+
+  const nameErr    = document.getElementById('nameError');
+  const idErr      = document.getElementById('idError');
+  const emailErr   = document.getElementById('emailError');
+  const contactErr = document.getElementById('contactError');
+
+  // Run all validators
+  const nameMsg    = validateName(name.value);
+  const idMsg      = validateId(id.value);
+  const emailMsg   = validateEmail(email.value);
+  const contactMsg = validateContact(contact.value);
+
+  // Apply/clear error states
+  nameMsg    ? showError(name, nameErr, nameMsg)       : clearError(name, nameErr);
+  idMsg      ? showError(id, idErr, idMsg)             : clearError(id, idErr);
+  emailMsg   ? showError(email, emailErr, emailMsg)    : clearError(email, emailErr);
+  contactMsg ? showError(contact, contactErr, contactMsg) : clearError(contact, contactErr);
+
+  return !(nameMsg || idMsg || emailMsg || contactMsg);
+}
+
+/**
+ * Handle Add Student button click.
+ * Validates, creates a new record object, saves to localStorage, resets form.
+ */
+function handleAddStudent() {
+  if (!validateForm()) return;
+
+  const editIndex = parseInt(document.getElementById('editIndex').value, 10);
+
+  const record = {
+    name:    document.getElementById('studentName').value.trim(),
+    id:      document.getElementById('studentId').value.trim(),
+    email:   document.getElementById('emailId').value.trim(),
+    contact: document.getElementById('contactNo').value.trim(),
+  };
+
+  if (editIndex >= 0) {
+    // Update existing record (inline edit mode, unlikely used on index page)
+    students[editIndex] = record;
+    document.getElementById('editIndex').value = '-1';
+    document.getElementById('submitBtn').innerHTML = `
+      <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+        <path d="M10 4v12M4 10h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+      Add Student`;
+    showToast('Record updated successfully!', 'success');
+  } else {
+    // New record
+    students.push(record);
+    showToast('Student registered successfully!', 'success');
+  }
+
+  saveStudents();
+  updateCountDisplay(students.length);
+  clearForm();
+}
+
+/**
+ * Clear all form fields and error messages.
+ */
+function clearForm() {
+  const fields = ['studentName', 'studentId', 'emailId', 'contactNo'];
+  const errors = ['nameError', 'idError', 'emailError', 'contactError'];
+
+  fields.forEach(id => {
+    const el = document.getElementById(id);
+    if (el) { el.value = ''; el.classList.remove('input-error'); }
+  });
+  errors.forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = '';
+  });
+
+  const editIndex = document.getElementById('editIndex');
+  if (editIndex) editIndex.value = '-1';
+}
+
+/**
+ * Initialise the registration page (index.html).
+ */
+function initRegisterPage() {
+  students = loadStudents();
+  updateCountDisplay(students.length);
+  setFooterYear();
+
+  const submitBtn = document.getElementById('submitBtn');
+  const clearBtn  = document.getElementById('clearBtn');
+
+  if (submitBtn) submitBtn.addEventListener('click', handleAddStudent);
+  if (clearBtn)  clearBtn.addEventListener('click', clearForm);
+
+  // Live inline validation — clear error once user starts correcting
+  const fieldPairs = [
+    ['studentName', 'nameError',    validateName],
+    ['studentId',   'idError',      validateId],
+    ['emailId',     'emailError',   validateEmail],
+    ['contactNo',   'contactError', validateContact],
+  ];
+
+  fieldPairs.forEach(([fieldId, errId, validator]) => {
+    const input = document.getElementById(fieldId);
+    const errEl = document.getElementById(errId);
+    if (!input || !errEl) return;
+
+    input.addEventListener('input', () => {
+      const msg = validator(input.value);
+      msg ? showError(input, errEl, msg) : clearError(input, errEl);
+    });
+  });
+}
