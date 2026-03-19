@@ -65,4 +65,117 @@
     </div>
   </section>
 
-  
+ <!-- ======= MAIN CONTENT ======= -->
+  <main class="main-layout" id="main-content">
+
+    <!-- Registration Form -->
+    <section class="card form-card" aria-labelledby="form-heading">
+      <div class="card-header">
+        <h2 id="form-heading">Register Student</h2>
+        <p>Fill in the details below to add a new record.</p>
+      </div>
+
+      <!-- Hidden input to track edit mode -->
+      <input type="hidden" id="editIndex" value="-1" />
+
+      <div class="form-grid">
+
+        <!-- Student Name -->
+        <div class="field-group">
+          <label for="studentName">Student Name <span aria-hidden="true">*</span></label>
+          <input
+            type="text"
+            id="studentName"
+            placeholder="e.g. Priya Sharma"
+            autocomplete="off"
+            aria-required="true"
+          />
+          <span class="field-error" id="nameError" role="alert" aria-live="polite"></span>
+        </div>
+
+        <!-- Student ID -->
+        <div class="field-group">
+          <label for="studentId">Student ID <span aria-hidden="true">*</span></label>
+          <input
+            type="text"
+            id="studentId"
+            placeholder="e.g. 10234"
+            autocomplete="off"
+            inputmode="numeric"
+            aria-required="true"
+          />
+          <span class="field-error" id="idError" role="alert" aria-live="polite"></span>
+        </div>
+
+        <!-- Email ID -->
+        <div class="field-group">
+          <label for="emailId">Email ID <span aria-hidden="true">*</span></label>
+          <input
+            type="email"
+            id="emailId"
+            placeholder="e.g. priya@example.com"
+            autocomplete="off"
+            aria-required="true"
+          />
+          <span class="field-error" id="emailError" role="alert" aria-live="polite"></span>
+        </div>
+
+        <!-- Contact Number -->
+        <div class="field-group">
+          <label for="contactNo">Contact Number <span aria-hidden="true">*</span></label>
+          <input
+            type="text"
+            id="contactNo"
+            placeholder="e.g. 9876543210"
+            autocomplete="off"
+            inputmode="numeric"
+            maxlength="15"
+            aria-required="true"
+          />
+          <span class="field-error" id="contactError" role="alert" aria-live="polite"></span>
+        </div>
+
+      </div><!-- /.form-grid -->
+
+      <!-- Form Actions -->
+      <div class="form-actions">
+        <button class="btn btn-primary" id="submitBtn" type="button" aria-label="Add student record">
+          <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 4v12M4 10h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          Add Student
+        </button>
+        <button class="btn btn-ghost" id="clearBtn" type="button" aria-label="Clear form">
+          Clear
+        </button>
+      </div>
+
+      <!-- Success toast -->
+      <div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
+    </section>
+
+    <!-- Quick Stats -->
+    <aside class="stats-panel" aria-label="Quick statistics">
+      <div class="stat-box" id="statTotal">
+        <span class="stat-num" id="totalCount">0</span>
+        <span class="stat-label">Total Students</span>
+      </div>
+      <div class="stat-box stat-tip">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" class="tip-icon"><path d="M12 2a10 10 0 100 20A10 10 0 0012 2zm0 15v-5m0-4h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <p>Data is saved in <strong>localStorage</strong> — your records persist even after a page refresh.</p>
+      </div>
+      <a href="records.html" class="btn btn-secondary stat-link">
+        View All Records
+        <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M5 10h10M11 6l4 4-4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </a>
+    </aside>
+
+  </main>
+
+  <!-- ======= FOOTER ======= -->
+  <footer class="site-footer">
+    <p>&copy; <span id="footerYear"></span> EduRegister &mdash; Student Registration System. All rights reserved.</p>
+  </footer>
+
+  <!-- Main JavaScript -->
+  <script src="script.js"></script>
+</body>
+</html>
