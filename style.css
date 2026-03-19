@@ -780,3 +780,71 @@ h1, h2, h3 { font-family: var(--ff-display); line-height: 1.2; }
   padding: 1.2rem 1.5rem;
   font-size: 0.82rem;
 }
+
+/* =========================================================
+   RESPONSIVE BREAKPOINTS
+   ========================================================= */
+
+/* ---- Tablet: 641px – 1024px ---- */
+@media (max-width: 1024px) {
+  .main-layout {
+    grid-template-columns: 1fr;
+    max-width: 720px;
+  }
+
+  .stats-panel {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .stat-tip { grid-column: span 2; }
+
+  .stat-link { grid-column: span 1; }
+
+  .hero { padding: 4rem 1.5rem 3rem; }
+}
+
+/* ---- Mobile: ≤ 640px ---- */
+@media (max-width: 640px) {
+  /* Header */
+  .main-nav { display: none; }
+  .hamburger { display: flex; }
+
+  /* Hero */
+  .hero { padding: 3rem 1rem 2.5rem; }
+  .hero-desc { font-size: 0.95rem; }
+
+  /* Main layout */
+  .main-layout {
+    padding: 1.5rem 1rem;
+    gap: 1.25rem;
+  }
+
+  /* Card */
+  .card { padding: 1.4rem 1.1rem; }
+
+  /* Form */
+  .form-grid { grid-template-columns: 1fr; }
+
+  /* Stats panel */
+  .stats-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .stat-num { font-size: 2.2rem; }
+
+  /* Records page */
+  .records-main { padding: 1.5rem 1rem; }
+  .records-controls { flex-direction: column; align-items: stretch; }
+  .controls-right { justify-content: space-between; }
+
+  /* Table */
+  .records-table th,
+  .records-table td { padding: 0.75rem 0.85rem; font-size: 0.82rem; }
+
+  /* Modal */
+  .modal-box { padding: 1.5rem 1.1rem; }
+  .form-grid { grid-template-columns: 1fr; }
+}
